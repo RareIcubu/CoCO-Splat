@@ -30,6 +30,7 @@ cmake --build . -j$(nproc)
 ```
 *In order to build without Dear ImGui, set `-DUSE_IMGUI=OFF`.*
 
+*If you want to use newer CUDA architecture set `-DCMAKE_CUDA_ARCHITECTURES=<arch>`.*
 ## Starting up and environment variables
 
 Start-up configuration is controlled via these environment variables:
@@ -65,4 +66,5 @@ The script generates a full set of renders ready for metrics evaluation.
 - `F5` – switch between free camera and the first camera in `TEST_CAMERAS_PATH`
 - `F10` – run 5-second benchmark (saves to `benchmark_<model>.txt`)
 - `X` (hold) – wireframe preview (`GL_LINE` mode)
+- `Force Stop` (checkbox) – force CUDA sorting for static camera
 - `ESC` – close the app
