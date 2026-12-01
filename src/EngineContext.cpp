@@ -289,7 +289,7 @@ void readCamerasFromFile(const std::string &filePath,
 void runImGuiLoop(EngineContext &ctx, Camera &camera,
                   const std::string &camerasFilepath) {
 #ifndef USE_IMGUI
-  std::cerr << "[WARN] Compiled with without USE_IMGUI flag! Preparing to run "
+  std::cerr << "[WARN] Compiled without USE_IMGUI flag! Preparing to run "
                "main loop...\n";
   runCleanLoop(ctx, camera);
 #else
