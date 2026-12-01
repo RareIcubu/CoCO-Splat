@@ -299,6 +299,9 @@ void runImGuiLoop(EngineContext &ctx, Camera &camera,
   ImGui_ImplGlfw_InitForOpenGL(ctx.window, true);
   ImGui_ImplOpenGL3_Init("#version 460");
 
+  ImGuiIO &io = ImGui::GetIO();
+  io.Fonts->AddFontFromFileTTF("/usr/share/fonts/TTF/DejaVuSansMono.ttf");
+  ImGui::GetStyle().ScaleAllSizes(1.4f);
   int visibleSplats = 0;
   double lastSortsMs = 0.0;
   glm::mat4 lastMvp(0.0f);
@@ -329,6 +332,8 @@ void runImGuiLoop(EngineContext &ctx, Camera &camera,
     std::cout << "Info: Cameras file not found: " << camerasFilepath
               << ". Continuing without camera view model.\n";
   }
+
+  bool forceSort = false;
 
   while (!glfwWindowShouldClose(ctx.window)) {
     double currentFrame = glfwGetTime();
@@ -393,7 +398,8 @@ void runImGuiLoop(EngineContext &ctx, Camera &camera,
       viewModel = view * model;
       mvp = projection * viewModel;
     }
-    if (mvp != lastMvp || recorder.isRecording) {
+    bool sortedThisFrame = false;
+    if (mvp != lastMvp || recorder.isRecording || forceSort) {
       auto t0 = std::chrono::high_resolution_clock::now();
       float screenScalePromil = projection[1][1] * 500.0f;
       visibleSplats = sortSplatsCuda(ctx.sorter, glm::value_ptr(viewModel),
@@ -401,6 +407,7 @@ void runImGuiLoop(EngineContext &ctx, Camera &camera,
       auto t1 = std::chrono::high_resolution_clock::now();
       lastSortsMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
       lastMvp = mvp;
+      sortedThisFrame = true;
     }
 
     glUseProgram(ctx.shaderID);
@@ -430,7 +437,11 @@ void runImGuiLoop(EngineContext &ctx, Camera &camera,
       ImGui::Begin("CoCO-Splat Telemetry", nullptr, flags);
       ImGui::Text("FPS: %.1f (%.2f ms/frame)", 1000.0f / smoothedFrameMs,
                   smoothedFrameMs);
-      ImGui::Text("CUDA Radix Sort: %.2f ms", lastSortsMs);
+      if (!sortedThisFrame) {
+        ImGui::Text("CUDA Radix Sort: 0.0f (cached)");
+      } else {
+        ImGui::Text("CUDA Radix Sort: %.2f ms", lastSortsMs);
+      }
       ImGui::Separator();
       ImGui::Text("Total Active Splats: %d", ctx.totalActiveSplats);
       ImGui::Text("Visible (Frustum):   %d (%.1f%%)", visibleSplats,
@@ -441,6 +452,7 @@ void runImGuiLoop(EngineContext &ctx, Camera &camera,
                   ctx.optimizedVramMiB);
       ImGui::Separator();
       ImGui::ColorEdit3("BG Color", ctx.bgColor);
+      ImGui::Checkbox("Force Sort (Worst Case)", &forceSort);
       if (recorder.isRecording) {
         ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f),
                            "[REC F10] %.1f / 5.0 s",

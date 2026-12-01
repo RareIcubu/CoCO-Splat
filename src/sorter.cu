@@ -5,10 +5,8 @@
 #include <iostream>
 
 constexpr bool ENABLE_FRUSTUM_CULLING = true;
-// constexpr bool ENABLE_SCALE_CULLING = true;
 constexpr bool ENABLE_PIXEL_CULLING = true;
 constexpr bool ENABLE_LOD_CULLING = true;
-// constexpr float OPACITY_THRESHOLD_LOGIT = -4.0f;
 
 // Cuda kernel for culling and compacting splats based on depth, frustum, pixel
 // size, and LOD.
