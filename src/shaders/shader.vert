@@ -63,7 +63,7 @@ void main()
       c2, c4, c5
   );
 
-  // 4. Rzutowanie kowariancji 3D do przestrzeni ekranu 2D
+  // 4. Project 3D covariance matrix to 2D view space
   vec2 focal = vec2(projection[0][0] * viewport.x * 0.5f, projection[1][1] * viewport.y * 0.5f) * (1.0f/64.0f);
   float tz = -p_view.z;
   float tz2 = tz * tz;
